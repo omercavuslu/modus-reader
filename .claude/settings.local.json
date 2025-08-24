@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install)",
+      "Bash(npm run build:main:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npm run build:preload:*)",
+      "Bash(npm start)",
+      "Bash(node:*)",
+      "Bash(pkill:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

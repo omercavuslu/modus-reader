@@ -1,0 +1,16 @@
+{
+  "name": "modbus-simulator",
+  "version": "1.0.0",
+  "description": "Simple Modbus TCP slave simulator for testing",
+  "type": "module",
+  "main": "simple-server.js",
+  "scripts": {
+    "start": "node simple-server.js",
+    "dev": "node --watch simple-server.js"
+  },
+  "dependencies": {
+    "modbus-serial": "^8.0.0"
+  },
+  "author": "ModbusLens Team",
+  "license": "MIT"
+}
