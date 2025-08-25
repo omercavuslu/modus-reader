@@ -1,85 +1,180 @@
-# Modbus TCP Slave Simulator
+# ModbusLens Test Simulator 🕰️
 
-ModbusLens test etmek için basit Modbus TCP slave server'ı.
+A simple Modbus TCP slave simulator for testing ModbusLens and other Modbus clients. Built with Node.js and designed for development and testing purposes.
 
-## Kurulum
+## ✨ Features
+
+- **Pure JavaScript Implementation**: No external dependencies
+- **Standard Modbus Functions**: Supports all basic function codes
+- **Pre-loaded Test Data**: Ready-to-use test values
+- **Real-time Value Simulation**: Automatically changing values for dynamic testing  
+- **Comprehensive Logging**: Detailed request/response logging
+- **Easy Configuration**: Simple setup and customization
+
+## 🚀 Usage
+
+### Standalone Usage
+
+1. **Navigate to simulator directory**:
+   ```bash
+   cd tools/modbus-simulator
+   ```
+
+2. **Start the simulator**:
+   ```bash
+   npm start
+   # or
+   node simple-server.js
+   ```
+
+### With ModbusLens Development
+
+From the main project directory:
 
 ```bash
-cd tools/modbus-simulator
-npm install
-```
+# Start the simulator in background
+npm run simulator
 
-## Çalıştırma
-
-```bash
-npm start
-# veya development mode için:
+# In another terminal, start ModbusLens
 npm run dev
 ```
 
-## Bağlantı Bilgileri
+## ⚙️ Default Configuration
 
-- **Host**: `127.0.0.1` (localhost)
-- **Port**: `8502` 
+- **Host**: `127.0.0.1`
+- **Port**: `8502`
 - **Unit ID**: `1`
+- **Memory Size**: 100 registers/coils per type
 
-## Test Verileri
+## 📋 Pre-loaded Test Data
 
-Server başladığında hazır test verileri yüklenir:
+### Coils (0x - Digital Outputs)
+```javascript
+Address 0: true
+Address 1: false  
+Address 5: true (toggles every 5 seconds)
+// All others: false
+```
 
-### Coils (0x) - Read/Write Boolean
-- Address 0: `true`
-- Address 1: `false`
-- Address 5: `true` (her 5 saniyede toggle)
+### Discrete Inputs (1x - Digital Inputs)
+```javascript
+Address 0: true
+Address 2: true (toggles every 5 seconds)
+// All others: false
+```
 
-### Discrete Inputs (1x) - Read-Only Boolean  
-- Address 0: `true`
-- Address 2: `true` (her 5 saniyede toggle)
+### Input Registers (3x - Analog Inputs)
+```javascript
+Address 0: 12345
+Address 1: 54321
+Address 10: 100 (changes every 5 seconds)
+Address 11: 200
+// All others: 0
+```
 
-### Input Registers (3x) - Read-Only 16-bit
-- Address 0: `12345`
-- Address 1: `67890`
-- Address 10: `100` (random değişir)
-- Address 11: `200`
+### Holding Registers (4x - Analog Outputs)
+```javascript
+Address 0: 1000
+Address 1: 2000
+Address 5: 42
+Address 10: 9999 (changes every 5 seconds)
+// All others: 0
+```
 
-### Holding Registers (4x) - Read/Write 16-bit
-- Address 0: `1000`
-- Address 1: `2000` 
-- Address 5: `42`
-- Address 10: `9999` (random değişir)
+## 🧪 Testing with ModbusLens
 
-## ModbusLens'te Test
+1. **Create a new TCP connection** in ModbusLens:
+   - Host: `127.0.0.1` or `localhost`
+   - Port: `8502`
+   - Unit ID: `1`
 
-1. Modbus simulator'ı çalıştır: `npm start`
-2. ModbusLens'i aç
-3. "New Connection" oluştur:
-   - **Name**: Test Server
-   - **Type**: TCP
-   - **Host**: `localhost`
-   - **Port**: `8502`
-   - **Unit ID**: `1`
-4. "Connect" butonuna bas
-5. "Registers" sekmesinde test verilerini oku
+2. **Test reading operations**:
+   ```
+   Read Coils (0x):
+   - Start Address: 0, Count: 10
+   - Expected: [true, false, false, false, false, true, ...]
+   
+   Read Holding Registers (4x):  
+   - Start Address: 0, Count: 5
+   - Expected: [1000, 2000, 0, 0, 0]
+   ```
 
-## Desteklenen Modbus Fonksiyonları
+3. **Test write operations**:
+   ```
+   Write Single Coil:
+   - Address: 2, Value: true
+   
+   Write Single Register:
+   - Address: 3, Value: 1234
+   ```
 
-- **FC 1**: Read Coils (0x)
-- **FC 2**: Read Discrete Inputs (1x)  
-- **FC 3**: Read Holding Registers (4x)
-- **FC 4**: Read Input Registers (3x)
-- **FC 5**: Write Single Coil
-- **FC 6**: Write Single Holding Register
-- **FC 15**: Write Multiple Coils
-- **FC 16**: Write Multiple Holding Registers
+## 🛠️ Supported Function Codes
 
-## Loglar
+| Code | Function | Description |
+|------|----------|-------------|
+| 1 | Read Coils | Read 1-2000 contiguous coils |
+| 2 | Read Discrete Inputs | Read 1-2000 contiguous discrete inputs |
+| 3 | Read Holding Registers | Read 1-125 contiguous holding registers |
+| 4 | Read Input Registers | Read 1-125 contiguous input registers |
+| 5 | Write Single Coil | Write single coil value |
+| 6 | Write Single Register | Write single holding register value |
 
-Server tüm Modbus request/response işlemlerini console'a yazdırır:
+## 📊 Dynamic Value Simulation
+
+The simulator automatically changes certain values every 5 seconds:
+
+- **Holding Register 10**: Random value 0-999
+- **Input Register 10**: Random value 0-499  
+- **Coil 5**: Toggles true/false
+- **Discrete Input 2**: Toggles true/false
+
+This provides realistic testing for real-time monitoring features.
+
+## 📝 Logging Output
+
+The simulator provides detailed logging:
 
 ```
-📖 Read Holding Registers: addr=0, length=2, unitID=1
-✅ Returning holding registers: 1000,2000
+🚀 Modbus TCP Slave Server started!
+📍 Listening on: 127.0.0.1:8502
+🔢 Unit ID: 1
 
-✏️  Write Single Holding Register: addr=5, value=123, unitID=1
-✅ Holding register 5 set to 123
+🔗 New client connected: 127.0.0.1:54321
+📖 Function 3: addr=0, quantity=10, value=N/A
+✅ Returning holding registers: 1000,2000,0,0,0,42,0,0,0,0
 ```
+
+## ⚠️ Error Simulation
+
+The simulator returns appropriate Modbus exception codes:
+
+- **Code 1**: Illegal Function (unsupported function codes)
+- **Code 2**: Illegal Data Address (address out of range)
+- **Code 4**: Slave Device Failure (internal errors)
+
+## 🔧 Troubleshooting
+
+### Port Already in Use
+```bash
+Error: listen EADDRINUSE :::8502
+```
+**Solution**: Change the PORT constant or kill existing processes using port 8502.
+
+### Connection Refused
+```bash  
+Error: connect ECONNREFUSED 127.0.0.1:8502
+```
+**Solution**: Ensure the simulator is running and listening on the correct address/port.
+
+### No Response from Server
+- Check firewall settings
+- Verify IP address and port configuration
+- Ensure Unit ID matches (default: 1)
+
+## 📝 License
+
+MIT License - Same as the main ModbusLens project.
+
+---
+
+**Perfect for testing industrial automation applications! 🏢**

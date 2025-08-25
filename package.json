@@ -19,6 +19,7 @@
     "dist:win": "npm run build && electron-builder --win",
     "dist:mac": "npm run build && electron-builder --mac",
     "dist:all": "npm run build && electron-builder -mw",
+    "simulator": "node tools/modbus-simulator/simple-server.js",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
